@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>創薬プロセスにおける初期指標改善と全体成功確率の非同定性に関する数理的証明</title>
+    
+    <!-- Google Fonts: Noto Sans JP & Noto Serif JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- MathJax Configuration -->
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        tags: 'ams'
+      },
+      options: {
+        renderActions: {
+          addMenu: [] 
+        }
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --paper-bg: #ffffff;
+            --text-main: #1a202c;
+            --text-muted: #4a5568;
+            --accent-blue: #2c5282;
+            --accent-red: #c53030;
+            --accent-green: #2f855a;
+            --accent-light: #ebf8ff;
+            --border-color: #e2e8f0;
+            --theorem-bg: #f8fafc;
+            --note-bg: #f1f5f9;
+            --audit-bg: #fff5f5;
+            --pass-bg: #f0fff4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.85;
+            color: var(--text-main);
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        article {
+            max-width: 860px;
+            margin: 0 auto;
+            background-color: var(--paper-bg);
+            padding: 80px 70px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        /* 論文ヘッダー */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 24px;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .author-info {
+            margin-bottom: 10px;
+        }
+
+        .author-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        .date {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+
+        /* 概要セクション */
+        .abstract-container {
+            margin: 40px auto;
+            max-width: 90%;
+            background-color: var(--theorem-bg);
+            padding: 25px 30px;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14.5px;
+        }
+
+        .abstract-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 12px;
+            letter-spacing: 0.2em;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+        }
+
+        .abstract-content {
+            text-align: justify;
+            color: var(--text-muted);
+        }
+
+        /* 見出し */
+        h2 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 22px;
+            color: var(--accent-blue);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+            counter-increment: section;
+            display: flex;
+            align-items: center;
+        }
+
+        h2::before {
+            content: counter(section) ". ";
+            margin-right: 12px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        h3 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 18px;
+            color: #2d3748;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        /* 定理環境のスタイル */
+        .theorem-env {
+            margin: 25px 0;
+            padding: 20px 25px;
+            background-color: var(--theorem-bg);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .theorem-header {
+            font-family: 'Noto Serif JP', serif;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .theorem-body {
+            font-size: 0.98em;
+        }
+
+        /* カウンター管理 */
+        body { counter-reset: section; }
+        article { counter-reset: def-count theo-count prop-count lemma-count audit-count; }
+
+        .definition-box .theorem-header::before {
+            counter-increment: def-count;
+            content: "定義 " counter(def-count) ". ";
+        }
+        .theorem-box .theorem-header::before {
+            counter-increment: theo-count;
+            content: "定理 " counter(theo-count) ". ";
+        }
+        .lemma-box .theorem-header::before {
+            counter-increment: lemma-count;
+            content: "補題 " counter(lemma-count) ". ";
+        }
+
+        /* 証明環境 */
+        .proof {
+            margin: 15px 0 40px 10px;
+            border-left: 2px solid var(--border-color);
+            padding-left: 20px;
+            font-size: 0.96em;
+        }
+
+        .proof-label {
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--text-muted);
+        }
+
+        .qed {
+            display: block;
+            text-align: right;
+            font-size: 1.2em;
+            margin-top: -10px;
+        }
+
+        /* 監査プロトコル特有のスタイル */
+        .audit-section {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #fafafa;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .audit-item {
+            margin-bottom: 25px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .audit-item h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: var(--accent-blue);
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        .audit-result {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .result-box {
+            flex: 1;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .result-pass {
+            background-color: var(--pass-bg);
+            border: 1px solid var(--accent-green);
+            color: #064e3b;
+        }
+        
+        .result-fail {
+            background-color: var(--audit-bg);
+            border: 1px solid var(--accent-red);
+            color: #742a2a;
+        }
+
+        .result-title {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* リスト */
+        ul, ol {
+            margin-bottom: 20px;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        /* 参考文献セクション */
+        .references-section {
+            margin-top: 60px;
+            font-size: 0.9em;
+            border-top: 2px solid var(--accent-blue);
+            padding-top: 20px;
+        }
+        .ref-category {
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin: 20px 0 10px 0;
+            font-size: 0.95em;
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 10px;
+        }
+        .reference-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .reference-list li {
+            margin-bottom: 12px;
+            text-indent: -1.5em;
+            padding-left: 1.5em;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* 監査レポート注釈 */
+        .audit-note {
+            margin-top: 50px;
+            padding: 25px;
+            background-color: var(--note-bg);
+            border-radius: 6px;
+            font-size: 0.88em;
+            color: var(--text-muted);
+            border-left: 4px solid #94a3b8;
+            line-height: 1.7;
+        }
+        .audit-note-title {
+            display: block;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        /* 戻るボタン */
+        .back-button-container {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 14px 32px;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(44, 82, 130, 0.2);
+        }
+
+        .back-button:hover {
+            background-color: #1a3a5f;
+            transform: translateY(-2px);
+            box-shadow: 6px 12px rgba(44, 82, 130, 0.3);
+            color: #ffffff;
+        }
+
+        /* 数式調整 */
+        .mjx-chtml {
+            margin: 1.2em 0 !important;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            article {
+                padding: 40px 25px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            .abstract-container {
+                max-width: 100%;
+                padding: 20px;
+            }
+            .audit-result {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body { background: none; padding: 0; }
+            article { box-shadow: none; width: 100%; max-width: 100%; padding: 0; }
+            .back-button-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<article>
+    <header>
+        <h1>創薬プロセスにおける初期指標改善と<br>全体成功確率の非同定性に関する数理的証明</h1>
+        <div class="author-info">
+            <span class="author-name">GhostDrift数理研究所</span>
+        </div>
+        <div class="date">
+            <script>document.write(new Date().toLocaleDateString('ja-JP', {year: 'numeric', month: 'long', day: 'numeric'}));</script>
+        </div>
+    </header>
+
+    <div class="abstract-container">
+        <div class="abstract-title">Abstract</div>
+        <div class="abstract-content">
+            本稿では、創薬プロセスを確率空間上のフィルトレーション付き確率過程として定式化し、「量子計算等による初期段階の指標（スペクトル、結合エネルギー等）の改善が、創薬全体の成功確率の向上を論理的に含意する」という通説的な主張が、条件を明示しない限り論理的に演繹できないことを厳密に証明する。本稿は単なる否定に留まらず、その数理的証明過程から導かれる、量子計算等の新技術が創薬成功率に寄与するために満たすべき<strong>「検証可能な監査条件（Audit Protocol）」</strong>を提示することを目的とする。具体的には、非同定性定理およびGoodhart's Lawの数理的帰結に基づき、成功を主張するための必要条件（PASS/FAIL基準）を導出する。
+        </div>
+    </div>
+
+    <section>
+        <h2>序論および定義</h2>
+        <p>
+            量子計算やAIによる初期指標（結合親和性など）の改善は、直ちに創薬全体の成功を保証するものではない。本稿では、この断絶を数理的に可視化し、成功を主張するために不可欠な条件を定義する。
+            創薬プロセスを一連の離散的な直列フィルタリングとして定義し、その数学的基盤を以下に構築する。
+        </p>
+
+        <div class="theorem-env definition-box">
+            <span class="theorem-header">創薬プロセスとフィルトレーション</span>
+            <div class="theorem-body">
+                確率空間 $(\Omega, \mathcal{F}, P)$ 上において、創薬の各段階 $i=1, \dots, n$ における合格事象を $A_i \in \mathcal{F}$ とする。
+                第 $k$ 段階 ($1 \le k < n$) までの情報を表現する $\sigma$-加法族（フィルトレーション）を次のように定義する。
+                \[
+                \mathcal{F}_k := \sigma(A_1, \dots, A_k) \subset \mathcal{F}
+                \]
+                創薬全体の成功事象 $S$ は、全ての段階における合格事象の積事象として定義される。
+                \[
+                S := \bigcap_{i=1}^n A_i
+                \]
+            </div>
+        </div>
+
+        <p>以後、段階 $k$ までの「初期部分」確率空間を $(\Omega_k,\mathcal{F}_k,P_k)$ と記す。ここで $\Omega_k:=\Omega$ とし、$P_k$ は $P$ の $\mathcal{F}_k$ への制限とする。また、初期段階で観測されるKPIやスコア等の指標を $\mathcal{F}_k$-可測な確率変数 $M: \Omega \to \mathbb{R}$ とする。</p>
+
+        <div class="theorem-env definition-box">
+            <span class="theorem-header">本稿における「改善」の定義</span>
+            <div class="theorem-body">
+                本稿では、議論の文脈に応じて「改善」を以下の二態様に区別する。
+                <ul>
+                    <li><strong>（初期部分の固定）</strong>：$\mathcal{F}_k$ 上の同時分布（特に $M$ および $A_1,\dots,A_k$）を不変に保つこと。本定義は定理1において、初期情報の固定が後段の成功確率を拘束しないことを示すために用いる。</li>
+                    <li><strong>（指標期待値の改善）</strong>：ある母集団分布 $\mu$ を固定した条件下で、指標 $M$ の期待値 $\mathbb{E}_\mu[M]$ を増大させる操作。本定義は第3節の選抜バイアスの議論に供される。</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>主要定理：初期改善と全体成功の非同定性</h2>
+        <p>「初期指標 $M$ の改善が全体成功確率 $P(S)$ の改善を必然的に伴う」という論理が成立しないことを示す。以下の定理は、初期段階の確率構造を完全に保存したまま、全体成功確率を任意に操作可能であることを保証する。</p>
+
+        <div class="theorem-env theorem-box">
+            <span class="theorem-header">拡張による非同定性</span>
+            <div class="theorem-body">
+                $(\Omega_k, \mathcal{F}_k, P_k)$ を第 $k$ 段階までの確率空間とし、$M$ を $\mathcal{F}_k$-可測とする。
+                このとき、任意のパラメータ $q \in [0, 1]$ に対し、以下の条件を充足する拡張確率空間 $(\widetilde{\Omega}, \widetilde{\mathcal{F}}, \widetilde{P})$、可測射影 $\pi:\widetilde{\Omega}\to\Omega_k$、および後段事象 $A_{k+1},\dots,A_n\in\widetilde{\mathcal{F}}$ が存在する。
+                <ol>
+                    <li>（分布の保存）任意の $E\in\mathcal{F}_k$ に対し $\widehat{E}:=\pi^{-1}(E)$ と置けば、$\widetilde{P}(\widehat{E})=P_k(E)$ が成立し、 pullback された初期指標 $\widehat{M}:=M\circ\pi$ の分布は $M$ と一致する。</li>
+                    <li>（自由な成功確率）全体成功事象 $\widetilde{S}:=\bigcap_{i=1}^n A_i$ は次を満たす：
+                    \[
+                    \widetilde{P}(\widetilde{S}) = q \cdot P_k\left(\bigcap_{i=1}^k A_i\right)
+                    \]
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="proof">
+            <span class="proof-label">Proof.</span>
+            積測度を用いて明示的に構成する。補助的な確率空間 $(\Omega',\mathcal{F}',P') := (\{0,1\}, 2^{\{0,1\}}, \nu_q)$（ただし $\nu_q(\{1\})=q$）を導入し、拡張空間を
+            \[
+            (\widetilde{\Omega}, \widetilde{\mathcal{F}}, \widetilde{P}) := (\Omega_k \times \{0,1\},\ \mathcal{F}_k \otimes 2^{\{0,1\}},\ P_k \otimes \nu_q)
+            \]
+            と定義する。射影 $\pi:\widetilde{\Omega}\to\Omega_k$ を $\pi(\omega,b):=\omega$ と設定し、後段事象を $A_{k+1}=\cdots=A_n := \Omega_k\times\{1\}$ と設定すれば、全体成功事象は $\widetilde{S} = \bigl(\cap_{i=1}^k A_i\bigr)\times\{1\}$ となり、
+            \[
+            \widetilde{P}(\widetilde{S}) = P_k\!\left(\bigcap_{i=1}^k A_i\right) \cdot \nu_q(\{1\}) = q \cdot P_k\!\left(\bigcap_{i=1}^k A_i\right)
+            \]
+            を得る。これにより、初期情報の固定が後続の成功率を決定しないことが示された。
+            <span class="qed">□</span>
+        </div>
+    </section>
+
+    <section>
+        <h2>選抜バイアスによる逆説（Goodhart's Law）</h2>
+        <p>次に、初期指標 $M$ に依拠して候補を選抜する動的なプロセスを考察する。ここでは「指標の改善」が、むしろ最終的な成功確率を毀損するパラドキシカルな状況を厳密に示す。</p>
+
+        <div class="theorem-env theorem-box">
+            <span class="theorem-header">選抜による期待値逆転</span>
+            <div class="theorem-body">
+                選抜規則を $\theta^\star = \arg\max_{\theta\in\Theta} m(\theta)$ とする。このとき、期待値の意味で指標を改善（$\mathbb{E}_{\mu}[m'] > \mathbb{E}_{\mu}[m]$）したにもかかわらず、選抜された候補の真の成功率 $s(\theta^\star)$ が低下する例が存在する。
+            </div>
+        </div>
+
+        <div class="proof">
+            <span class="proof-label">Proof.</span>
+            $\Theta=\{G,B\}$、$\mu(G)=\mu(B)=\tfrac12$ とし、成功率を $s(G)=1, s(B)=0$ とする。<br><br>
+            <strong>Baseline:</strong> $m(G)=0.9, m(B)=0.8 \implies \theta^\star=G$ ($s=1$)。期待値は $0.85$。<br>
+            <strong>Improved:</strong> $m'(G)=0.9, m'(B)=0.95 \implies \theta^\star=B$ ($s=0$)。期待値は $0.925$。<br><br>
+            ゆえに、集団全体のスコア改善は選抜後の成功確率の向上を保証しない。
+            <span class="qed">□</span>
+        </div>
+    </section>
+
+    <section>
+        <h2>ボトルネック補題</h2>
+        <div class="theorem-env lemma-box">
+            <span class="theorem-header">ボトルネックによる上界</span>
+            <div class="theorem-body">
+                後段プロセスの添字集合 $T$ に対し、各段階の条件付き通過確率が $\epsilon$ で抑えられている（$\forall j \in T, P(A_j \mid \cap_{i=1}^{j-1} A_i) \le \epsilon$）とする。このとき次が成立する：
+                \[
+                P(S) \le \epsilon^{|T|}
+                \]
+            </div>
+        </div>
+
+        <div class="proof">
+            <span class="proof-label">Proof.</span>
+            連鎖律より $P(S) = P(A_1) \prod_{i=2}^n P(A_i \mid \cap_{l=1}^{i-1} A_l)$ である。各項を $1$ または $\epsilon$ で評価することにより、$P(S) \le \epsilon^{|T|}$ が導かれる。
+            <span class="qed">□</span>
+        </div>
+    </section>
+
+    <section>
+        <h2>条件付き肯定性：成功のための必要十分条件</h2>
+        <p>これまでの議論は、無条件な「成功の保証」を否定するものであった。しかし、特定の数理的構造が仮定される場合においては、初期指標の改善は正当化される。以下に、成功を主張するために必要な「正の命題」を提示する。</p>
+
+        <div class="theorem-env theorem-box">
+            <span class="theorem-header">単調推定量による改善定理</span>
+            <div class="theorem-body">
+                初期指標 $M$ が最終成功確率の条件付き期待値 $P(S|\mathcal{F}_k)$ の単調増加関数（$M = f(P(S|\mathcal{F}_k)) + \epsilon$、ただし $f$ は単調増加）としてモデル化できるとする。
+                このとき、量子計算等の手法により推定誤差 $\epsilon$ の分散が縮小し、かつ真の成功確率が高い候補を識別する能力（識別能）が向上する場合、選抜後の集合における成功確率の期待値は増大する。
+            </div>
+        </div>
+        
+        <p>この定理は、「量子手法が有効である」と主張するための最低限の数理的要件（ゲート）となる。</p>
+    </section>
+
+    <section>
+        <h2>監査プロトコル：PASS/FAIL基準</h2>
+        <p>
+            以上の定理群より、初期指標の改善が全体成功率に寄与するための要件は、以下の3点の監査項目（Checklist）として厳密に定義される。これらは、技術導入における「成功」を主張するための必須条件である。
+        </p>
+
+        <div class="audit-section">
+            <div class="audit-item">
+                <h4>A: 同定監査（Identification Audit）</h4>
+                <p>初期指標 $F_k$ と下流成功 $S$ の間に、統計的因果関係または構造的な結合が明示されているか？（定理1の非同定性を回避する条件）</p>
+            </div>
+            
+            <div class="audit-item">
+                <h4>B: Goodhart耐性監査（Robustness Audit）</h4>
+                <p>指標の最大化（スコア最適化）を行った際に、下流成功率が毀損される「逆転領域」を排除する制約条件が組み込まれているか？（定理2の回避条件）</p>
+            </div>
+            
+            <div class="audit-item">
+                <h4>C: 上界監査（Bottleneck Audit）</h4>
+                <p>計算速度ではなく、プロセスの成功率を律速している「ボトルネック段階」に対し、提案手法が具体的にどのような量的突破（$\epsilon$ の改善）をもたらすかの実測値があるか？（補題のクリア条件）</p>
+            </div>
+
+            <div class="audit-result">
+                <div class="result-box result-pass">
+                    <span class="result-title">PASS（主張可能）</span>
+                    上記の3条件全てを満たす場合、「量子（または新計算手法）が創薬成功率に効く」と断言してよい。この場合、定理3により成功確率の向上が数理的に支持される。
+                </div>
+                <div class="result-box result-fail">
+                    <span class="result-title">FAIL（主張不能）</span>
+                    どれか一つでも欠ける場合、「必然性は言えない」。ただし「局所KPIには効く可能性」は残るが、それを「創薬の成功」と換言することは許されない。
+                </div>
+            </div>
+        </div>
+
+        <h3>監査の結語</h3>
+        <p>
+            量子計算が創薬“全体の成功率”を押し上げると主張するには、(i) 同定、(ii) Goodhart耐性、(iii) 律速上界の突破、の3条件が必要である。これらを満たさない主張は一般化であり、本稿の範囲では支持できない。一方で、これらの条件を満たす設計・実測が提示されるなら、量子手法は“局所KPI”ではなく“成功率”への寄与として主張可能になる。
+        </p>
+    </section>
+
+    <section class="references-section">
+        <h2 style="border:none; margin-top:0;">参考文献</h2>
+        
+        <div class="ref-category">代理指標最適化・Reward Hacking</div>
+        <ul class="reference-list">
+            <li>[1] Skalse, J., Howe, N. H., Krasheninnikov, D., & Krueger, D. (2022). Defining and Characterizing Reward Hacking. <i>arXiv preprint arXiv:2201.07683</i>.</li>
+            <li>[2] Zhuang, S., & Hadfield-Menell, D. (2020). Consequences of Misaligned AI. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 33, 15763-15773.</li>
+            <li>[3] Karwowski, J., et al. (2024). Goodhart's Law in Reinforcement Learning. <i>International Conference on Learning Representations (ICLR)</i>.</li>
+            <li>[4] Hennessy, J., & Goodhart, C. (2023). Goodhart's Law and Machine Learning: A Structural Perspective. <i>International Economic Review</i>.</li>
+        </ul>
+
+        <div class="ref-category">選抜バイアス・Winner's Curse</div>
+        <ul class="reference-list">
+            <li>[5] Andrews, I., Kitagawa, T., & McCloskey, A. (2024). Inference on Winners. <i>The Quarterly Journal of Economics</i>, 139(1), 31-75.</li>
+            <li>[6] Zrnic, T., & Fithian, William. (2024). A Flexible Defense Against the Winner's Curse. <i>arXiv preprint arXiv:2211.05051</i>.</li>
+        </ul>
+
+        <div class="ref-category">創薬プロセスの実証分析・ボトルネック</div>
+        <ul class="reference-list">
+            <li>[7] Schuhmacher, A., et al. (2025). Benchmarking R&D success rates and drug development costs: A look at FDA approvals (2006–2022). <i>Drug Discovery Today</i>.</li>
+            <li>[8] Sun, D., et al. (2022). Why 90% of clinical drug development fails and how to improve it. <i>Acta Pharmaceutica Sinica B</i>, 12(7), 3049-3062.</li>
+            <li>[9] Amorim, M. J., et al. (2024). Advancing Drug Safety in Drug Development. <i>Chemical Research in Toxicology</i>.</li>
+        </ul>
+
+        <div class="ref-category">量子計算と創薬の現状</div>
+        <ul class="reference-list">
+            <li>[10] Zinner, M., et al. (2021). Quantum computing’s potential for drug discovery. <i>Drug Discovery Today</i>, 26(7), 1680-1686.</li>
+            <li>[11] Quantum Machine Learning in Drug Discovery. (2024). <i>ACS Chemical Reviews</i>. DOI: 10.1021/acs.chemrev.4c00678.</li>
+        </ul>
+
+        <div class="ref-category">数学的基礎</div>
+        <ul class="reference-list">
+            <li>[12] Billingsley, P. (2012). <i>Probability and Measure</i> (Anniversary Edition). Wiley.</li>
+            <li>[13] Durrett, R. (2019). <i>Probability: Theory and Examples</i> (Vol. 49). Cambridge University Press.</li>
+        </ul>
+    </section>
+
+    <!-- 監査レポート注釈 -->
+    <div class="audit-note">
+        <span class="audit-note-title">【本監査レポートの性質について】</span>
+        本稿は、純粋数学的な真理探究ではなく、産業実装における<strong>「システムとしての説明責任（Accountability）」と「有限リソース下での検証可能性（Auditability）」</strong>を評価基準とした、工学的監査レポートです。数理モデルは、現実の運用リスクを最大限に可視化するために構成されています。
+    </div>
+
+    <div class="back-button-container">
+        <a href="https://www.ghostdriftresearch.com/" class="back-button">
+            GhostDrift数理研究所 ホームページへ戻る
+        </a>
+    </div>
+</article>
+
+</body>
+</html>
